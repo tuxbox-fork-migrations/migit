@@ -113,7 +113,7 @@ Restablece todos los mensajes de confirmación reescritos. Esto significa que la
 Cabe señalar que Migit solo puede restablecer las entradas realizadas por el propio Migit. Por lo tanto, se elimina todo lo que se ingresó en los mensajes de confirmación en "Datos de confirmación de origen". 
 
 ### --branch-list=<'BRANCH1 BRANCH2 ...'>
-Especifica una o más ramas que se procesarán. De forma predeterminada, se reescriben todas las ramas del repositorio de origen.
+Especifica una o más ramas que se procesarán. De forma predeterminada, se reescriben todas las ramas del repositorio de origen. Después de clonar, Migit vuelve a cambiar a la rama predeterminada del remoto (o a la primera rama indicada aquí) para que el árbol de trabajo coincida con la estructura esperada antes de iniciar el filtrado.
 
 ### --reemplazar-refs {eliminar-no-agregar, eliminar-y-agregar, actualizar-no-agregar, actualizar-o-agregar, actualizar-y-agregar}
 Estas opciones determinan cómo se manejan las referencias de reemplazo después de editar las confirmaciones:

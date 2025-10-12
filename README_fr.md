@@ -113,7 +113,7 @@ Réinitialise tous les messages de validation réécrits. Cela signifie que les 
 Il convient de noter que Migit ne peut réinitialiser que les entrées effectuées par Migit lui-même. Tout ce qui a été saisi dans les messages de validation sous « Origin commit data » est donc supprimé. 
 
 ### --branch-list=<'BRANCH1 BRANCH2 ...'>
-Spécifie une ou plusieurs branches à traiter. Par défaut, toutes les branches du référentiel source sont réécrites.
+Spécifie une ou plusieurs branches à traiter. Par défaut, toutes les branches du référentiel source sont réécrites. Après le clonage, Migit repasse sur la branche par défaut du dépôt distant (ou sur la première branche indiquée ici) afin que l’arborescence de travail corresponde à la structure attendue avant de lancer le filtrage.
 
 ### --replace-refs {delete-no-add, delete-and-add, update-no-add, update-or-add, update-and-add}
 Ces options déterminent la manière dont les références de remplacement sont gérées une fois les validations modifiées :

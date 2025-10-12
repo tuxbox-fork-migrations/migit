@@ -113,7 +113,7 @@ Reimposta tutti i messaggi di commit riscritti. Ciò significa che le voci che M
 Va notato che Migit può ripristinare solo le voci effettuate da Migit stessa. Tutto ciò che è stato inserito nei messaggi di commit alla voce “Dati commit origine” viene quindi rimosso. 
 
 ### --elenco-filiali=<'BRANCH1 BRANCH2 ...'>
-Specifica uno o più rami da elaborare. Per impostazione predefinita, tutti i rami del repository di origine vengono riscritti.
+Specifica uno o più rami da elaborare. Per impostazione predefinita, tutti i rami del repository di origine vengono riscritti. Dopo il clone, Migit torna al branch predefinito del remoto (o al primo branch indicato qui) così che l’albero di lavoro corrisponda alla struttura prevista prima di avviare il filtraggio.
 
 ### --replace-refs {elimina-non-aggiungi, elimina-e-aggiungi, aggiorna-no-aggiungi, aggiorna-o-aggiungi, aggiorna-e-aggiungi}
 Queste opzioni determinano come vengono gestiti i riferimenti sostitutivi dopo la modifica dei commit:

@@ -5,7 +5,7 @@
 
 # Script for extracting and rewriting Git repositories
 
-Version: 0.9.39
+Version: 0.9.41
 
 The main goal of this script was to restore the structure of original repositories, which were originally operated as submodules but were converted into monolithic monster repositories by fork operators. Such workflows make it virtually impossible to revert changes from such forks or can only be implemented with great difficulty via merge, rebase or cherry pick.
 
@@ -113,7 +113,7 @@ Resets all rewritten commit messages. This means that the entries that Migit ent
 It should be noted that Migit can only reset entries that were made by Migit itself. Everything that was entered in the commit messages under “Origin commit data” is therefore removed.
 ### --branch-list=<'BRANCH1 BRANCH2 ...'>
 
-Specifies one or more branches to be processed. By default, all branches from the source repository are rewritten.
+Specifies one or more branches to be processed. By default, all branches from the source repository are rewritten. After cloning, Migit checks out the remote default branch (or the first branch specified here) so that the working tree matches the expected layout before filtering starts.
 ### --replace-refs {delete-no-add, delete-and-add, update-no-add, update-or-add, update-and-add}
 
 These options determine how replacement refs are handled after commits are edited:

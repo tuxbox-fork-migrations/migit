@@ -1,6 +1,6 @@
 #!/bin/bash
 MIGIT_NAME="$(basename "$0")"
-VERSION="0.9.40"
+VERSION="0.9.41"
 VERSION_STRING="$VERSION Copyright (C) 2023-2024 Thilo Graf, License: GPL2"
 
 EXEC_CALL="$0 $@"
@@ -485,6 +485,45 @@ git -C "$GIT_TEMP_REPO" branch -r | grep -v '\->' | while read remote; do
 		fi
 	fi
 done
+
+###############################################################################
+# Ensure the working copy is on a predictable branch before rewriting
+###############################################################################
+DEFAULT_BRANCH=""
+
+if [[ -n "$BRANCH_LIST" ]]; then
+	DEFAULT_BRANCH=$(echo "$BRANCH_LIST" | awk '{print $1}')
+fi
+
+if [[ -z "$DEFAULT_BRANCH" ]]; then
+	origin_head=$(git -C "$GIT_TEMP_REPO" symbolic-ref --quiet --short refs/remotes/origin/HEAD 2>/dev/null || true)
+	if [[ -n "$origin_head" ]]; then
+		DEFAULT_BRANCH="${origin_head#origin/}"
+	fi
+fi
+
+if [[ -z "$DEFAULT_BRANCH" ]]; then
+	DEFAULT_BRANCH="master"
+fi
+
+if git -C "$GIT_TEMP_REPO" show-ref --verify --quiet "refs/heads/$DEFAULT_BRANCH"; then
+	if [[ "$NO_PROGRESS" == "$FALSE" ]]; then
+		my_echo -n "[ ] Checkout branch: ${DEFAULT_BRANCH}"
+	fi
+	git -C "$GIT_TEMP_REPO" checkout "$DEFAULT_BRANCH" > /dev/null 2>&1 &
+	spinner_pid=$!
+	show_spinner $spinner_pid "Checkout branch: ${DEFAULT_BRANCH}"
+else
+	current_branch=$(git -C "$GIT_TEMP_REPO" symbolic-ref --quiet --short HEAD 2>/dev/null || true)
+	if [[ "$NO_PROGRESS" == "$FALSE" ]]; then
+		my_echo -ne "\r[\e[33m!\e[0m] Warning! Requested branch '${DEFAULT_BRANCH}' not found; staying on ${current_branch}\n"
+	fi
+	if [[ -n "$current_branch" ]]; then
+		WARNINGS+=" - Checkout: Requested branch '${DEFAULT_BRANCH}' not available, using '${current_branch}'\n"
+	else
+		WARNINGS+=" - Checkout: Requested branch '${DEFAULT_BRANCH}' not available and current branch unknown\n"
+	fi
+fi
 
 ###############################################################################
 # Remove old working copy if it exists, then copy from the original repo

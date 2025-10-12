@@ -5,7 +5,7 @@
 
 # Script zur Extraktion und Umschreibung von Git-Repositories
 
-Version: 0.9.39
+Version: 0.9.41
 
 Das Hauptziel dieses Skripts war es, die Struktur von originalen Repositorys wiederherzustellen, welche ursprünglich als Submodule betrieben werden, aber von Forkbetreibern in monolithische Monster-Repositories umgewandelt wurden. Solche Workflows machen Rückführungen von Änderungen aus solchen Forks quasi unmöglich oder sind nur sehr umständlich via Merge, Rebase oder Cherry-Pick umsetzbar.
 
@@ -133,7 +133,7 @@ Zu beachten ist, dass Migit nur Eintragungen zurücksetzen kann, die von Migit s
 
 ### --branch-list=<'BRANCH1 BRANCH2 ...'>
 
-Legt einen oder mehrere Branches fest, die verarbeitet werden sollen. Standardmäßig werden alle Branches aus dem Quellrepository umgeschrieben.
+Legt einen oder mehrere Branches fest, die verarbeitet werden sollen. Standardmäßig werden alle Branches aus dem Quellrepository umgeschrieben. Nach dem Klonen wechselt Migit wieder auf den Standard-Branch des entfernten Repositories (oder auf den hier zuerst angegebenen Branch), damit der Arbeitsbaum vor dem Filtern dem erwarteten Layout entspricht.
 
 ### --replace-refs {delete-no-add, delete-and-add, update-no-add, update-or-add, update-and-add}
 
@@ -248,4 +248,3 @@ Commits werden wie im vorherigen Beispiel umgeschrieben jedoch werden alle Unter
 ./migit -u https://github.com/example/repository.git --pattern-source-url=https://github.com/example/repository/commit --subdir subdir1/nextdir/tool
 ```
 Commits werden wie im vorherigen Beispiel umgeschrieben jedoch wird nur das Unterverzeichnis 'tool' extrahiert.
-
