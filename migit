@@ -424,6 +424,9 @@ show_spinner() {
 	else
 		my_echo -ne "\r[✗] ${message} Error: ${error_code}\n"
 	fi
+
+	# Callers check $? (e.g. after the clone), so pass the status on.
+	return "$error_code"
 }
 
 # get start time for performance measurement
@@ -632,7 +635,9 @@ mkdir -p "$DEPLOY_DIR/$GIT_PROJECT_NAME-$TIME_STAMP"
 # Start rewriting each subdirectory
 ###############################################################################
 for SUBDIR in $REPOLIST; do
-	# Copy fresh working copy each loop
+	# Copy fresh working copy each loop. Remove a copy left over by a skipped
+	# subdirectory first, else cp would copy into it instead of replacing it.
+	rm -rf "$GIT_WORKING_COPY_DIR"
 	cp -rf "$GIT_TEMP_REPO" "$GIT_WORKING_COPY_DIR"
 
 	cd "$GIT_WORKING_COPY_DIR"
@@ -654,7 +659,7 @@ for SUBDIR in $REPOLIST; do
 	if [ ! -d "$SUBDIR" ] && [ "$SUBDIR" != "." ]; then
 		ERR_NOSUBDIR="$SUBDIR not found!"
 		my_echo -ne "\r[\e[33m✗\e[0m] Error: $ERR_NOSUBDIR\n"
-		ERRORS+=" - $ERR_NOSUBDIR"
+		ERRORS+=" - $ERR_NOSUBDIR\n"
 		continue
 	fi
 
@@ -678,11 +683,13 @@ for SUBDIR in $REPOLIST; do
 	COMMIT_OPTIONS="$REPLACE_REVS $PRUNE_EMPTY $PRUNE_DEGENERATE $NO_FF"
 	GIT_FILTER_REPO_OPTS="--force $MAILMAP_OPTION $PATH_OPTION --source $GIT_TEMP_REPO $COMMIT_OPTIONS"
 
+	rewrite_status=0
+
 	# If commit messages should not be modified
 	if [[ "$MESSAGES_REWRITE" != "$TRUE" ]]; then
 		$GIT_FILTER_REPO_EXEC $GIT_FILTER_REPO_OPTS > /dev/null 2>&1 &
 		spinner_pid=$!
-		show_spinner $spinner_pid "Rewriting ${REPO_NAME}"
+		show_spinner $spinner_pid "Rewriting ${REPO_NAME}" || rewrite_status=$?
 		NOTES+=" - Commit messages not rewritten"
 	else
 		############################################################################
@@ -703,9 +710,9 @@ for SUBDIR in $REPOLIST; do
 		        file.write("Commit messages have been reset.")
 		    return
 
-		# If commit message already contains "Origin commit data", skip rewriting
-		origin_tmp = commit.message.decode("utf-8")
-		if "Origin commit data" in origin_tmp:
+		# If commit message already contains "Origin commit data", skip rewriting.
+		# Compare bytes: old messages may not be valid UTF-8 (e.g. Latin-1).
+		if b"Origin commit data" in commit.message:
 		    with open(f"{workdir}/.rewrite", "w") as file:
 		        file.write("Original commit message(s) have already been rewritten!")
 		    return
@@ -772,7 +779,7 @@ for SUBDIR in $REPOLIST; do
 		'  > /dev/null 2>&1 &
 
 		spinner_pid=$!
-		show_spinner $spinner_pid "Rewriting ${REPO_NAME}"
+		show_spinner $spinner_pid "Rewriting ${REPO_NAME}" || rewrite_status=$?
 
 		# If .rewrite file was created, read the info
 		if [[ -f "$WORKDIR/.rewrite" ]]; then
@@ -787,6 +794,15 @@ for SUBDIR in $REPOLIST; do
 			fi
 			rm -f "$WORKDIR/.rewrite"
 		fi
+	fi
+
+	# A failed rewrite leaves the unfiltered copy behind. Never deploy it:
+	# it would replace the target with the whole source repository.
+	if [[ $rewrite_status -ne 0 ]]; then
+		ERRORS+=" - Rewriting ${REPO_NAME} failed (exit code ${rewrite_status}), not deployed\n"
+		cd "$WORKDIR" || my_exit 1
+		rm -rf "$GIT_WORKING_COPY_DIR"
+		continue
 	fi
 
 	############################################################################
@@ -868,3 +884,8 @@ seconds=$((duration % 60))
 my_echo -e "\e[1m\e[32mdone :-)\e[0m"
 my_echo -e "elapsed time: $minutes min $seconds sec"
 my_echo -e "------------------------------------------"
+
+# Report errors through the exit status (my_exit keeps 0 in quiet mode).
+if [[ "$ERRORS" != "" ]]; then
+	my_exit 1
+fi
