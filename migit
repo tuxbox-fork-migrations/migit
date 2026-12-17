@@ -362,7 +362,7 @@ else
 fi
 
 # Check if GIT_REPO_PATH is within the script's directory
-if [[ -n "$GIT_REPO_PATH" && "$GIT_REPO_PATH" == "$SCRIPT_DIR"* ]]; then
+if [[ -n "$GIT_REPO_PATH" && ( "$GIT_REPO_PATH" == "$SCRIPT_DIR" || "$GIT_REPO_PATH" == "${SCRIPT_DIR%/}"/* ) ]]; then
 	echo "Error: The specified git URL ('$GIT_SOURCE_URL') is located within the script's directory. Please use a different URL."
 	my_exit 1
 fi
