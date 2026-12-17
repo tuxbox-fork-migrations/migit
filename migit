@@ -37,6 +37,7 @@ PRUNE_DEGENERATE=""
 NO_FF=""
 
 REPOLIST="."
+REPOLIST_SET="$FALSE"
 EXCLUDE_REPOLIST=""
 BRANCH_LIST=
 GIT_FILTER_REPO_NAME="git-filter-repo"
@@ -74,9 +75,9 @@ show_help() {
 	echo "  Subdirectories to extract:"
 	echo "  -S, --subdir                            Subdirectory which to be rewritten."
 	echo "                                          If a complete root directory, meaning the repository at once, should be rewritten, specify only a dot without any further directories '--subdir .'"
-	echo "      --subdir-list=<LIST>                List of subdirectories to be rewritten. The list must be enclosed in ''. Use spaces as separators (Default: All subdirectories of the first level within the root directory)"
+	echo "      --subdir-list=<LIST>                List of subdirectories to be rewritten. The list must be enclosed in ''. Use spaces as separators (Default: '.', the whole repository; an empty list '' takes all subdirectories of the first level within the root directory)"
 	echo "      --exclude-subdir-list=<LIST>        Subdirectories to be ignored. The list must be enclosed in ''. Use spaces as separators."
-	echo "                                          NOTE! Only use this option if the --subdir-list= and --subdir option are not specified!"
+	echo "                                          Without --subdir-list= or --subdir, they are taken out of all subdirectories of the first level."
 	echo
 	echo "  Branches:"
 	echo "      --branch-list=<BRANCH1 BRANCH2...>  List of branches to rewrite. An empty list includes all branches."
@@ -195,6 +196,7 @@ while true; do
 		;;
 		-S)
 		REPOLIST="$2"
+		REPOLIST_SET="$TRUE"
 		shift 2
 		;;
 		-d)
@@ -251,6 +253,7 @@ while true; do
 		;;
 		--subdir-list)
 		REPOLIST="$2"
+		REPOLIST_SET="$TRUE"
 		shift 2
 		;;
 		--exclude-subdir-list)
@@ -542,16 +545,39 @@ cd "$GIT_TEMP_REPO"
 
 ###############################################################################
 # Create a repository list for subdirectories to be extracted
-# If no subdir was set, take all first-level folders
+# An empty list takes all first-level folders, and so does an exclusion list
+# given without a list of its own; the default "." is the whole repository.
 ###############################################################################
+# A list of blanks names no folder
+if [[ -z "${EXCLUDE_REPOLIST//[[:space:]]/}" ]]; then
+	EXCLUDE_REPOLIST=""
+fi
+if [[ -n "$EXCLUDE_REPOLIST" && "$REPOLIST_SET" == "$FALSE" ]]; then
+	REPOLIST=""
+fi
 if [[ -z "$REPOLIST" ]]; then
 	REPOLIST=$(ls -d */ 2>/dev/null | sed 's#/##')
 fi
 
-# Remove entries from EXCLUDE_REPOLIST if present
-for entry in $EXCLUDE_REPOLIST; do
-	REPOLIST=$(my_echo "$REPOLIST" | sed "s|$entry|""|g")
-done
+# Remove the folders EXCLUDE_REPOLIST names, by their whole names; no
+# pathname expansion, so a name with * or ? is compared as it is written
+if [[ -n "$EXCLUDE_REPOLIST" ]]; then
+	set -f
+	KEPT_REPOLIST=""
+	for entry in $REPOLIST; do
+		excluded="$FALSE"
+		for skip in $EXCLUDE_REPOLIST; do
+			if [[ "$entry" == "$skip" ]]; then
+				excluded="$TRUE"
+			fi
+		done
+		if [[ "$excluded" == "$FALSE" ]]; then
+			KEPT_REPOLIST+="$entry "
+		fi
+	done
+	REPOLIST="$KEPT_REPOLIST"
+	set +f
+fi
 
 ###############################################################################
 # If target project name is not specified, derive it from the clone URL

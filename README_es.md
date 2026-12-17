@@ -85,11 +85,11 @@ Si se va a reescribir un repositorio por completo, este parámetro puede simplem
 ### --subdir-list='<LIST>'
 Lista de subdirectorios que se reescribirán. El listado del directorio debe estar rodeado por apóstrofes 'sub1 sub2...'.                       
 Los espacios son separadores. 
-Valor predeterminado: todos los subdirectorios de primer nivel dentro del directorio raíz.
+Valor predeterminado: `.`, el repositorio completo. Una lista vacía (`--subdir-list=''`) toma todos los subdirectorios de primer nivel dentro del directorio raíz.
                                   
 ### --exclude-subdir-list='<LIST>'
 Lista de subdirectorios que no se extraerán. La lista debe estar rodeada por apóstrofes 'subx suby...'. El espacio como separador.
-¡La opción --subdir no debe configurarse aquí! 
+Sin --subdir-list ni --subdir, se excluyen de todos los subdirectorios de primer nivel. 
 
 ### --commit-introducción=<PATTERN>
 Introducciones de confirmación de patrón en la primera línea de cada confirmación reescrita. Valor predeterminado: el nombre del subdirectorio respectivo o el nombre del repositorio original.

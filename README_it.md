@@ -85,11 +85,11 @@ Se un repository deve essere completamente riscritto, questo parametro può esse
 ### --subdir-list='<LIST>'
 Elenco delle sottodirectory da riscrivere. L'elenco delle directory deve essere racchiuso tra apostrofi 'sub1 sub2...'.                       
 Gli spazi sono separatori. 
-Impostazione predefinita: tutte le sottodirectory di primo livello all'interno della directory root.
+Impostazione predefinita: `.`, l'intero repository. Un elenco vuoto (`--subdir-list=''`) prende tutte le sottodirectory di primo livello all'interno della directory root.
                                   
 ### --exclude-subdir-list='<LIST>'
 Elenco delle sottodirectory da non estrarre. L'elenco deve essere racchiuso tra apostrofi 'subx suby...'. Lo spazio come separatore.
-L'opzione --subdir non deve essere impostata qui! 
+Senza --subdir-list né --subdir, vengono tolte da tutte le sottodirectory di primo livello. 
 
 ### --introduzione-commit=<PATTERN>
 Introduzioni del commit del modello sulla prima riga di ogni commit riscritto. Predefinito: il rispettivo nome della sottodirectory o il nome del repository originale.

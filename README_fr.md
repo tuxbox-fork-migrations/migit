@@ -85,11 +85,11 @@ Si un référentiel doit être complètement réécrit, ce paramètre peut simpl
 ### --subdir-list='<LIST>'
 Liste des sous-répertoires à réécrire. La liste du répertoire doit être entourée des apostrophes 'sub1 sub2...'.                       
 Les espaces sont des séparateurs. 
-Par défaut : tous les sous-répertoires de premier niveau du répertoire racine.
+Par défaut : `.`, le dépôt entier. Une liste vide (`--subdir-list=''`) prend tous les sous-répertoires de premier niveau du répertoire racine.
                                   
 ### --exclude-subdir-list='<LIST>'
 Liste des sous-répertoires à ne pas extraire. La liste doit être entourée des apostrophes 'subx suby...'. L'espace comme séparateur.
-L'option --subdir ne doit pas être définie ici ! 
+Sans --subdir-list ni --subdir, ils sont retirés de tous les sous-répertoires de premier niveau. 
 
 ### --commit-introduction=<PATTERN>
 Introductions de validation de modèle sur la première ligne de chaque validation réécrite. Par défaut : le nom du sous-répertoire respectif ou le nom du dépôt d'origine.

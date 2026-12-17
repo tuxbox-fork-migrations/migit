@@ -96,13 +96,13 @@ Soll ein Repository komplett umgeschrieben werden, kann dieser Parameter einfach
 
 Liste von Unterverzeichnissen, die umgeschrieben werden sollen. Verzeichnisliste muss mit Apostrophen 'sub1 sub2 ...' umgeben sein.
 Leerzeichen sind Trennzeichen.
-Standard: Alle Unterverzeichnisse der ersten Ebene innerhalb des Stammverzeichnisses.
+Standard: `.`, das ganze Repository. Eine leere Liste (`--subdir-list=''`) nimmt alle Unterverzeichnisse der ersten Ebene innerhalb des Stammverzeichnisses.
 
 
 ### --exclude-subdir-list='<LIST>'
 
 Liste von Unterverzeichnissen, die nicht extrahiert werden sollen. Liste muss mit Apostrophen 'subx suby ...' umgeben sein. Leerzeichen als Trennzeichen.
-Die Option --subdir darf hier nicht gesetzt sein!
+Ohne --subdir-list oder --subdir werden sie aus allen Unterverzeichnissen der ersten Ebene herausgenommen.
 
 ### --commit-introduction=<PATTERN>
 

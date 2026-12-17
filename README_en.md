@@ -85,11 +85,11 @@ If a repository is to be completely rewritten, this parameter can simply be omit
 
 List of subdirectories to be rewritten. Directory listing must be surrounded by apostrophes 'sub1 sub2...'.
 Spaces are separators.
-Default: All first-level subdirectories within the root directory.
+Default: `.`, the whole repository. An empty list (`--subdir-list=''`) takes all first-level subdirectories within the root directory.
 ### --exclude-subdir-list='<LIST>'
 
 List of subdirectories not to be extracted. List must be surrounded by apostrophes 'subx suby...'. Space as a separator.
-The --subdir option must not be set here!
+Without --subdir-list or --subdir, they are taken out of all first-level subdirectories.
 ### --commit-introduction=<PATTERN>
 
 Pattern commit introductions on the first line of each rewritten commit. Default: the respective subdirectory name or the original repo name.
